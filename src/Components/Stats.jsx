@@ -25,10 +25,13 @@ function Stats({ total, selected, results }) {
   ];
 
   return (
-    <section className="stats">
+    <section className="stats" aria-label="آمار مخاطبین">
       {statistics.map((item) => (
         <div className="stat-card" key={item.id}>
-          <div className={`stat-icon ${item.color}`}>
+          <div
+            className={`stat-icon ${item.color}`}
+            aria-hidden="true"
+          >
             {item.icon}
           </div>
 

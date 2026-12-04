@@ -1,8 +1,11 @@
+
 function Header({ onAdd }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <div className="brand-icon">✦</div>
+        <div className="brand-icon" aria-hidden="true">
+          ✦
+        </div>
 
         <div>
           <h2>مخاطبین من</h2>
@@ -11,12 +14,17 @@ function Header({ onAdd }) {
       </div>
 
       <div className="topbar-info">
-        <span className="online-dot"></span>
+        <span className="online-dot" aria-hidden="true"></span>
         فضای مدیریت شخصی
       </div>
 
-      <button className="add-button" onClick={onAdd}>
-        <span>＋</span>
+      <button
+        type="button"
+        className="add-button"
+        onClick={onAdd}
+        aria-label="افزودن مخاطب جدید"
+      >
+        <span aria-hidden="true">＋</span>
         افزودن مخاطب
       </button>
     </header>

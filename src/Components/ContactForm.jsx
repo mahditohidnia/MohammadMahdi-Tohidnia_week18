@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const emptyForm = {
   firstName: "",
@@ -8,15 +7,22 @@ const emptyForm = {
   phone: "",
 };
 
-function ContactForm({
-  initialData,
-  contacts,
-  editingId,
-  onSubmit,
-  onClose,
-}) {
-  const [form, setForm] = useState(initialData || emptyForm);
+function ContactForm({ initialData, contacts, editingId, onSubmit, onClose }) {
+  const [form, setForm] = useState({
+    ...emptyForm,
+    ...initialData,
+  });
+
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    setForm({
+      ...emptyForm,
+      ...initialData,
+    });
+
+    setErrors({});
+  }, [initialData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -35,34 +41,38 @@ function ContactForm({
   const validateForm = () => {
     const newErrors = {};
 
-    if (!form.firstName.trim()) {
+    const firstName = form.firstName.trim();
+    const lastName = form.lastName.trim();
+    const email = form.email.trim().toLowerCase();
+    const phone = form.phone.trim();
+
+    if (!firstName) {
       newErrors.firstName = "وارد کردن نام الزامی است.";
     }
 
-    if (!form.lastName.trim()) {
+    if (!lastName) {
       newErrors.lastName = "وارد کردن نام خانوادگی الزامی است.";
     }
 
-    if (!form.email.trim()) {
+    if (!email) {
       newErrors.email = "وارد کردن ایمیل الزامی است.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = "فرمت ایمیل معتبر نیست.";
-    } else if (
-      contacts.some(
+    } else {
+      const emailExists = contacts.some(
         (contact) =>
-          contact.email.toLowerCase() ===
-            form.email.trim().toLowerCase() &&
-          contact.id !== editingId
-      )
-    ) {
-      newErrors.email = "این ایمیل قبلاً ثبت شده است.";
+          contact.email.toLowerCase() === email &&
+          String(contact.id) !== String(editingId),
+      );
+
+      if (emailExists) {
+        newErrors.email = "این ایمیل قبلاً ثبت شده است.";
+      }
     }
 
-    if (!form.phone.trim()) {
+    if (!phone) {
       newErrors.phone = "وارد کردن شماره تماس الزامی است.";
-    } else if (!/^09\d{9}$/.test(form.phone.trim())) {
+    } else if (!/^09\d{9}$/.test(phone)) {
       newErrors.phone = "شماره تماس باید ۱۱ رقم باشد.";
     }
 
@@ -76,12 +86,14 @@ function ContactForm({
 
     if (!validateForm()) return;
 
-    onSubmit({
+    const contactData = {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       email: form.email.trim().toLowerCase(),
       phone: form.phone.trim(),
-    });
+    };
+
+    onSubmit(contactData);
   };
 
   return (
@@ -94,18 +106,12 @@ function ContactForm({
           <div>
             <span className="modal-icon">✎</span>
 
-            <h2>
-              {editingId ? "ویرایش مخاطب" : "افزودن مخاطب جدید"}
-            </h2>
+            <h2>{editingId ? "ویرایش مخاطب" : "افزودن مخاطب جدید"}</h2>
 
             <p>اطلاعات مخاطب را وارد کنید.</p>
           </div>
 
-          <button
-            type="button"
-            className="close-button"
-            onClick={onClose}
-          >
+          <button type="button" className="close-button" onClick={onClose}>
             ×
           </button>
         </div>
@@ -120,6 +126,7 @@ function ContactForm({
               value={form.firstName}
               onChange={handleChange}
               placeholder="مثلاً محمد"
+              required
             />
 
             {errors.firstName && (
@@ -136,6 +143,7 @@ function ContactForm({
               value={form.lastName}
               onChange={handleChange}
               placeholder="مثلاً احمدی"
+              required
             />
 
             {errors.lastName && (
@@ -154,11 +162,10 @@ function ContactForm({
               value={form.email}
               onChange={handleChange}
               placeholder="example@gmail.com"
+              required
             />
 
-            {errors.email && (
-              <small className="error">{errors.email}</small>
-            )}
+            {errors.email && <small className="error">{errors.email}</small>}
           </div>
 
           <div className="form-group">
@@ -172,19 +179,14 @@ function ContactForm({
               value={form.phone}
               onChange={handleChange}
               placeholder="09123456789"
+              required
             />
 
-            {errors.phone && (
-              <small className="error">{errors.phone}</small>
-            )}
+            {errors.phone && <small className="error">{errors.phone}</small>}
           </div>
 
           <div className="form-buttons">
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={onClose}
-            >
+            <button type="button" className="cancel-button" onClick={onClose}>
               انصراف
             </button>
 

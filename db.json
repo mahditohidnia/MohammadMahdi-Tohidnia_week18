@@ -1,0 +1,40 @@
+{
+  "contacts": [
+    {
+      "firstName": "علیرضا",
+      "lastName": "احمدی",
+      "email": "alireza@gmail.com",
+      "phone": "09123456789",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "firstName": "سارا",
+      "lastName": "محمدی",
+      "email": "sara@gmail.com",
+      "phone": "09123456788"
+    },
+    {
+      "id": "3",
+      "firstName": "علی",
+      "lastName": "رضایی",
+      "email": "ali@gmail.com",
+      "phone": "09123456787"
+    },
+    {
+      "id": "4",
+      "firstName": "نگار",
+      "lastName": "کریمی",
+      "email": "negar@gmail.com",
+      "phone": "09123456786"
+    },
+    {
+      "firstName": "محمد مهدی",
+      "lastName": "توحیدنیا",
+      "email": "mahditohidnia58@gmail.com",
+      "phone": "09309836112",
+      "id": "8KbIaICwaQA"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,42 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 
 import "./App.css";
+
 import Header from "./Components/Header";
 import Stats from "./Components/Stats";
 import ContactList from "./Components/ContactList";
 import ContactForm from "./Components/ContactForm";
 import ConfirmModal from "./Components/ConfirmModal";
 
-const initialContacts = [
-  {
-    id: 1,
-    firstName: "محمد",
-    lastName: "احمدی",
-    email: "mohammad@gmail.com",
-    phone: "09123456789",
-  },
-  {
-    id: 2,
-    firstName: "سارا",
-    lastName: "محمدی",
-    email: "sara@gmail.com",
-    phone: "09123456788",
-  },
-  {
-    id: 3,
-    firstName: "علی",
-    lastName: "رضایی",
-    email: "ali@gmail.com",
-    phone: "09123456787",
-  },
-  {
-    id: 4,
-    firstName: "نگار",
-    lastName: "کریمی",
-    email: "negar@gmail.com",
-    phone: "09123456786",
-  },
-];
+import { ContactContext } from "./Context/ContactContext.jsx";
 
 const emptyForm = {
   firstName: "",
@@ -45,40 +17,39 @@ const emptyForm = {
   phone: "",
 };
 
-function getInitialContacts() {
-  try {
-    const savedContacts = localStorage.getItem("contacts");
-
-    return savedContacts ? JSON.parse(savedContacts) : initialContacts;
-  } catch {
-    return initialContacts;
-  }
-}
-
 function App() {
-  const [contacts, setContacts] = useState(getInitialContacts);
+  const {
+    contacts,
+    loading,
+    error,
+    addContact,
+    deleteContact,
+    updateContact,
+    deleteContacts,
+  } = useContext(ContactContext);
+
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [modal, setModal] = useState(null);
-
-  useEffect(() => {
-    localStorage.setItem("contacts", JSON.stringify(contacts));
-  }, [contacts]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredContacts = useMemo(() => {
     const value = search.trim().toLowerCase();
 
     return contacts.filter((contact) =>
-      [contact.firstName, contact.lastName, contact.email].some((field) =>
-        field.toLowerCase().includes(value),
+      [contact.firstName, contact.lastName, contact.email, contact.phone].some(
+        (field) =>
+          String(field ?? "")
+            .toLowerCase()
+            .includes(value),
       ),
     );
   }, [contacts, search]);
 
   const openAddForm = () => {
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setEditingId(null);
     setModal({ type: "form" });
   };
@@ -97,7 +68,7 @@ function App() {
 
   const handleFormSubmit = (contactData) => {
     setModal({
-      type: editingId ? "edit" : "add",
+      type: editingId !== null ? "edit" : "add",
       data: contactData,
       id: editingId,
     });
@@ -105,7 +76,9 @@ function App() {
 
   const toggleSelect = (id) => {
     setSelected((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      prev.some((item) => String(item) === String(id))
+        ? prev.filter((item) => String(item) !== String(id))
+        : [...prev, id],
     );
   };
 
@@ -113,12 +86,23 @@ function App() {
     const visibleIds = filteredContacts.map((contact) => contact.id);
 
     const allSelected =
-      visibleIds.length > 0 && visibleIds.every((id) => selected.includes(id));
+      visibleIds.length > 0 &&
+      visibleIds.every((id) =>
+        selected.some((item) => String(item) === String(id)),
+      );
 
     setSelected((prev) =>
       allSelected
-        ? prev.filter((id) => !visibleIds.includes(id))
-        : [...new Set([...prev, ...visibleIds])],
+        ? prev.filter(
+            (id) =>
+              !visibleIds.some((visibleId) => String(visibleId) === String(id)),
+          )
+        : [
+            ...prev,
+            ...visibleIds.filter(
+              (id) => !prev.some((item) => String(item) === String(id)),
+            ),
+          ],
     );
   };
 
@@ -135,54 +119,80 @@ function App() {
     });
   };
 
-  const confirmAction = () => {
-    if (!modal) return;
+  // Confirm Actions
+  const confirmAction = async () => {
+    if (!modal || isSubmitting) return;
 
-    switch (modal.type) {
-      case "add":
-        setContacts((prev) => [{ ...modal.data, id: Date.now() }, ...prev]);
-        break;
+    setIsSubmitting(true);
 
-      case "edit":
-        setContacts((prev) =>
-          prev.map((contact) =>
-            contact.id === modal.id ? { ...contact, ...modal.data } : contact,
-          ),
-        );
-        break;
+    try {
+      switch (modal.type) {
+        case "add":
+          await addContact(modal.data);
+          break;
 
-      case "delete":
-        setContacts((prev) =>
-          prev.filter((contact) => contact.id !== modal.id),
-        );
+        case "edit":
+          await updateContact(modal.id, modal.data);
+          break;
 
-        setSelected((prev) => prev.filter((id) => id !== modal.id));
-        break;
+        case "delete":
+          await deleteContact(modal.id);
 
-      case "bulk":
-        setContacts((prev) =>
-          prev.filter((contact) => !modal.ids.includes(contact.id)),
-        );
+          setSelected((prev) =>
+            prev.filter((id) => String(id) !== String(modal.id)),
+          );
+          break;
 
-        setSelected((prev) => prev.filter((id) => !modal.ids.includes(id)));
-        break;
+        case "bulk":
+          await deleteContacts(modal.ids);
 
-      default:
-        break;
+          setSelected((prev) =>
+            prev.filter(
+              (id) =>
+                !modal.ids.some(
+                  (deletedId) => String(deletedId) === String(id),
+                ),
+            ),
+          );
+          break;
+
+        default:
+          return;
+      }
+
+      setModal(null);
+    } catch (error) {
+      console.error("Operation failed:", error);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setModal(null);
   };
 
   const closeModal = () => {
+    if (isSubmitting) return;
+
     setModal(null);
   };
+
+  if (loading) {
+    return (
+      <div className="app" dir="rtl">
+        در حال دریافت اطلاعات...
+      </div>
+    );
+  }
 
   return (
     <div className="app" dir="rtl">
       <Header onAdd={openAddForm} />
 
       <main className="container">
+        {error && (
+          <div className="error-message" role="alert">
+            خطا: {error}
+          </div>
+        )}
+
         <Stats
           total={contacts.length}
           selected={selected.length}
@@ -218,6 +228,7 @@ function App() {
         <ConfirmModal
           type={modal.type}
           count={modal.ids?.length}
+          isLoading={isSubmitting}
           onConfirm={confirmAction}
           onClose={closeModal}
         />

@@ -1,5 +1,4 @@
-
-function ConfirmModal({ type, count, onConfirm, onClose }) {
+function ConfirmModal({ type, count, isLoading = false, onConfirm, onClose }) {
   const messages = {
     add: {
       title: "افزودن مخاطب",
@@ -30,27 +29,38 @@ function ConfirmModal({ type, count, onConfirm, onClose }) {
 
   if (!currentMessage) return null;
 
-  const isDanger = type === "delete" || type === "bulk";
+  const dangerTypes = ["delete", "bulk"];
+  const isDanger = dangerTypes.includes(type);
 
   return (
-    <div className="modal-overlay" onMouseDown={onClose}>
+    <div
+      className="modal-overlay"
+      onMouseDown={() => {
+        if (!isLoading) onClose();
+      }}
+    >
       <div
         className="modal confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-description"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="confirm-icon">
+        <div className="confirm-icon" aria-hidden="true">
           {isDanger ? "!" : "✓"}
         </div>
 
-        <h2>{currentMessage.title}</h2>
+        <h2 id="confirm-title">{currentMessage.title}</h2>
 
-        <p>{currentMessage.message}</p>
+        <p id="confirm-description">{currentMessage.message}</p>
 
         <div className="form-buttons">
           <button
             type="button"
             className="cancel-button"
             onClick={onClose}
+            disabled={isLoading}
           >
             انصراف
           </button>
@@ -59,8 +69,9 @@ function ConfirmModal({ type, count, onConfirm, onClose }) {
             type="button"
             className={isDanger ? "danger-button" : "submit-button"}
             onClick={onConfirm}
+            disabled={isLoading}
           >
-            {currentMessage.button}
+            {isLoading ? "در حال انجام..." : currentMessage.button}
           </button>
         </div>
       </div>

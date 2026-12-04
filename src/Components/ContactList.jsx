@@ -13,9 +13,12 @@ function ContactList({
   onDelete,
   onBulkDelete,
 }) {
+  const isSelected = (id) =>
+    selected.some((item) => String(item) === String(id));
+
   const allSelected =
     contacts.length > 0 &&
-    contacts.every((contact) => selected.includes(contact.id));
+    contacts.every((contact) => isSelected(contact.id));
 
   return (
     <section className="contacts-section">
@@ -25,18 +28,21 @@ function ContactList({
           <p>اطلاعات مخاطبین خود را مدیریت کنید.</p>
         </div>
 
-        <span className="contact-count">{total} مخاطب</span>
+        <span className="contact-count">
+          {total} مخاطب
+        </span>
       </div>
 
       <div className="toolbar">
         <div className="search-box">
-          <span>⌕</span>
+          <span aria-hidden="true">⌕</span>
 
           <input
-            type="text"
-            placeholder="جستجو بر اساس نام، نام خانوادگی یا ایمیل..."
+            type="search"
+            placeholder="جستجو بر اساس نام، نام خانوادگی، ایمیل یا شماره تماس..."
             value={search}
             onChange={(e) => onSearch(e.target.value)}
+            aria-label="جستجوی مخاطبین"
           />
 
           {search && (
@@ -44,6 +50,7 @@ function ContactList({
               className="clear-search"
               onClick={() => onSearch("")}
               type="button"
+              aria-label="پاک کردن جستجو"
             >
               ×
             </button>
@@ -54,6 +61,7 @@ function ContactList({
           className="delete-selected"
           disabled={selected.length === 0}
           onClick={onBulkDelete}
+          type="button"
         >
           حذف انتخاب‌شده‌ها ({selected.length})
         </button>
@@ -68,6 +76,7 @@ function ContactList({
                   type="checkbox"
                   checked={allSelected}
                   onChange={onSelectAll}
+                  aria-label="انتخاب همه مخاطبین نمایش داده‌شده"
                 />
               </th>
 
@@ -83,7 +92,7 @@ function ContactList({
               <ContactItem
                 key={contact.id}
                 contact={contact}
-                isSelected={selected.includes(contact.id)}
+                isSelected={isSelected(contact.id)}
                 onSelect={onSelect}
                 onEdit={onEdit}
                 onDelete={onDelete}
@@ -94,9 +103,13 @@ function ContactList({
 
         {contacts.length === 0 && (
           <div className="empty-state">
-            <span>⌕</span>
+            <span aria-hidden="true">⌕</span>
+
             <h3>مخاطبی پیدا نشد!</h3>
-            <p>عبارت دیگری را برای جستجو امتحان کنید.</p>
+
+            <p>
+              عبارت دیگری را برای جستجو امتحان کنید.
+            </p>
           </div>
         )}
       </div>
