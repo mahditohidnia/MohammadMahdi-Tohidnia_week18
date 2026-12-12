@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { createContactSchema } from "../Validation/contactSchema";
+import FormField from "./FormField.jsx";
 
 const emptyForm = {
   firstName: "",
@@ -8,89 +12,33 @@ const emptyForm = {
 };
 
 function ContactForm({ initialData, contacts, editingId, onSubmit, onClose }) {
-  const [form, setForm] = useState({
-    ...emptyForm,
-    ...initialData,
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      ...emptyForm,
+      ...initialData,
+    },
+
+    resolver: yupResolver(createContactSchema(contacts, editingId)),
   });
 
-  const [errors, setErrors] = useState({});
-
   useEffect(() => {
-    setForm({
+    reset({
       ...emptyForm,
       ...initialData,
     });
+  }, [initialData, reset]);
 
-    setErrors({});
-  }, [initialData]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    const firstName = form.firstName.trim();
-    const lastName = form.lastName.trim();
-    const email = form.email.trim().toLowerCase();
-    const phone = form.phone.trim();
-
-    if (!firstName) {
-      newErrors.firstName = "وارد کردن نام الزامی است.";
-    }
-
-    if (!lastName) {
-      newErrors.lastName = "وارد کردن نام خانوادگی الزامی است.";
-    }
-
-    if (!email) {
-      newErrors.email = "وارد کردن ایمیل الزامی است.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = "فرمت ایمیل معتبر نیست.";
-    } else {
-      const emailExists = contacts.some(
-        (contact) =>
-          contact.email.toLowerCase() === email &&
-          String(contact.id) !== String(editingId),
-      );
-
-      if (emailExists) {
-        newErrors.email = "این ایمیل قبلاً ثبت شده است.";
-      }
-    }
-
-    if (!phone) {
-      newErrors.phone = "وارد کردن شماره تماس الزامی است.";
-    } else if (!/^09\d{9}$/.test(phone)) {
-      newErrors.phone = "شماره تماس باید ۱۱ رقم باشد.";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
-
+  const submitHandler = (data) => {
     const contactData = {
-      firstName: form.firstName.trim(),
-      lastName: form.lastName.trim(),
-      email: form.email.trim().toLowerCase(),
-      phone: form.phone.trim(),
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      email: data.email.trim().toLowerCase(),
+      phone: data.phone.trim(),
     };
 
     onSubmit(contactData);
@@ -116,74 +64,42 @@ function ContactForm({ initialData, contacts, editingId, onSubmit, onClose }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="firstName">نام</label>
+        <form onSubmit={handleSubmit(submitHandler)} noValidate>
+          <FormField
+            id="firstName"
+            label="نام"
+            placeholder="مثلاً محمد"
+            error={errors.firstName?.message}
+            {...register("firstName")}
+          />
 
-            <input
-              id="firstName"
-              name="firstName"
-              value={form.firstName}
-              onChange={handleChange}
-              placeholder="مثلاً محمد"
-              required
-            />
+          <FormField
+            id="lastName"
+            label="نام خانوادگی"
+            placeholder="مثلاً احمدی"
+            error={errors.lastName?.message}
+            {...register("lastName")}
+          />
 
-            {errors.firstName && (
-              <small className="error">{errors.firstName}</small>
-            )}
-          </div>
+          <FormField
+            id="email"
+            label="ایمیل"
+            type="email"
+            dir="ltr"
+            placeholder="example@gmail.com"
+            error={errors.email?.message}
+            {...register("email")}
+          />
 
-          <div className="form-group">
-            <label htmlFor="lastName">نام خانوادگی</label>
-
-            <input
-              id="lastName"
-              name="lastName"
-              value={form.lastName}
-              onChange={handleChange}
-              placeholder="مثلاً احمدی"
-              required
-            />
-
-            {errors.lastName && (
-              <small className="error">{errors.lastName}</small>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="email">ایمیل</label>
-
-            <input
-              id="email"
-              name="email"
-              type="email"
-              dir="ltr"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="example@gmail.com"
-              required
-            />
-
-            {errors.email && <small className="error">{errors.email}</small>}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="phone">شماره تماس</label>
-
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              dir="ltr"
-              value={form.phone}
-              onChange={handleChange}
-              placeholder="09123456789"
-              required
-            />
-
-            {errors.phone && <small className="error">{errors.phone}</small>}
-          </div>
+          <FormField
+            id="phone"
+            label="شماره تماس"
+            type="tel"
+            dir="ltr"
+            placeholder="09123456789"
+            error={errors.phone?.message}
+            {...register("phone")}
+          />
 
           <div className="form-buttons">
             <button type="button" className="cancel-button" onClick={onClose}>
