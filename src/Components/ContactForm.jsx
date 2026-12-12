@@ -45,7 +45,13 @@ function ContactForm({ initialData, contacts, editingId, onSubmit, onClose }) {
   };
 
   return (
-    <div className="modal-overlay" onMouseDown={onClose}>
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-form-title"
+      onMouseDown={onClose}
+    >
       <div
         className="modal form-modal"
         onMouseDown={(e) => e.stopPropagation()}
@@ -54,7 +60,9 @@ function ContactForm({ initialData, contacts, editingId, onSubmit, onClose }) {
           <div>
             <span className="modal-icon">✎</span>
 
-            <h2>{editingId ? "ویرایش مخاطب" : "افزودن مخاطب جدید"}</h2>
+            <h2 id="contact-form-title">
+              {editingId ? "ویرایش مخاطب" : "افزودن مخاطب جدید"}
+            </h2>
 
             <p>اطلاعات مخاطب را وارد کنید.</p>
           </div>
