@@ -100,6 +100,6 @@ http://localhost:3001/contacts
 
 ## Author
 
-**Your Name**
+**mahditohidnia**
 
-GitHub: [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
+GitHub: [Your GitHub Profile](https://github.com/mahditohidnia/MohammadMahdi-Tohidnia_week18.git)
